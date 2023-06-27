@@ -31,13 +31,19 @@ export const GameStats = ({ serverApi, game, appId, id }: GameStatsProps) => {
         case 'clean-default':
             hltbInfoStyle = 'hltb-info-clean-default';
             break;
+        case 'clean-default-blur':
+            hltbInfoStyle = 'hltb-info-clean-default-blur';
+            break;
     }
     const hltbInfoPosition =
         hltbStyle === 'clean-left' ? 'hltb-info-clean-left' : '';
-    const btnStyle =
+    let btnStyle =
         hltbStyle === 'default' || hltbStyle === 'clean-default'
             ? ''
             : 'hltb-details-btn-clean';
+    if (hltbStyle === 'clean-default-blur') {
+        btnStyle = 'hltb-details-btn-clean-blur';
+    }
 
     return (
         <div id={id} style={{ display: hide ? 'none' : 'block' }}>
