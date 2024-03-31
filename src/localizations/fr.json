@@ -1,8 +1,8 @@
 {
     "default": "Défaut",
-    "clean": "\"Nettoyer\"",
-    "cleanLeft": "\"Nettoyer\" Gauche",
-    "cleanDefault": "\"Nettoyer\" Défaut",
+    "clean": "\"Clean\"",
+    "cleanLeft": "\"Clean\" Gauche",
+    "cleanDefault": "\"Clean\" Défaut",
     "hltbStyle": "HLTB Style",
     "cleanDesc": "Les styles \"Clean\" sont destinés à fonctionner avec le thème CSS Loader \"Clean Gameview\"",
     "hideViewDetails": "Masquer \"Voir détails\"",
