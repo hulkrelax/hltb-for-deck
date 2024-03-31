@@ -6,10 +6,10 @@
     "hltbStyle": "HLTB Style",
     "cleanDesc": "The \"Clean\" styles are intended to work with the CSS Loader Theme \"Clean Gameview\"",
     "hideViewDetails": "Masquer \"Voir détails\"",
-    "hideViewDetailsDesc": "Hides \"View Details\" button on HLTB Stats",
-    "toggleMainStat": "Toggle main stat",
-    "toggleMainStatDesc": "Shows/Hides just the main stat",
-    "toggleMainPlusStat": "Toggle main+ stat",
+    "hideViewDetailsDesc": "Masquer \"Voir détails\" bouton sur les statistiques HLTB",
+    "toggleMainStat": "Basculer la statistique principale",
+    "toggleMainStatDesc": "Affiche/masque uniquement la statistique principale",
+    "toggleMainPlusStat": "Basculer principale+ stat",
     "toggleMainPlusStatDesc": "Shows/Hides just the main+ stat",
     "toggleCompletionistStat": "Toggle completionist stat",
     "toggleCompletionistStatDesc": "Shows/Hides just the completionist stat",
@@ -20,7 +20,7 @@
     "mainStory": "Histoire principale",
     "mainPlusExtras": "Principal + Extras",
     "completionist": "Finaliste",
-    "allStyles": "All Styles",
-    "viewDetails": "View Details",
-    "showHideStats": "Show/Hide HLTB Stats"
+    "allStyles": "Tous les styles",
+    "viewDetails": "Voir les détails",
+    "showHideStats": "Afficher/Masquer statistiques HTB"
 }
