@@ -1,6 +1,6 @@
 {
-    "default": "Default",
-    "clean": "\"Clean\"",
+    "default": "Défaut",
+    "clean": "\"Vider\"",
     "cleanLeft": "\"Clean\" Left",
     "cleanDefault": "\"Clean\" Default",
     "hltbStyle": "HLTB Style",
@@ -16,7 +16,7 @@
     "toggleAllPlayStylesStat": "Toggle \"all play styles\" stat",
     "toggleAllPlayStylesStatDesc": "Shows/Hides just the all play styles stat",
     "clearCache": "Clear Cache",
-    "hours": "hours",
+    "hours": "heures",
     "mainStory": "Main Story",
     "mainPlusExtras": "Main + Extras",
     "completionist": "Completionist",
