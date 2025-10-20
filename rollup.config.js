@@ -5,7 +5,9 @@ import replace from '@rollup/plugin-replace';
 import typescript from '@rollup/plugin-typescript';
 import { defineConfig } from 'rollup';
 import importAssets from 'rollup-plugin-import-assets';
-import { name } from './plugin.json';
+import pluginJson from './plugin.json' with { type: 'json' };
+
+const { name } = pluginJson;
 
 export default defineConfig({
     input: './src/index.tsx',
