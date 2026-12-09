@@ -7,7 +7,9 @@
         "prepare": "husky install",
         "test:matcher": "rollup -c test/matcher.config.mjs && node test/matcher.cjs",
         "test:resolver": "rollup -c test/resolver.config.mjs && node test/resolver.cjs",
-        "test:unit": "npm run test:matcher && npm run test:resolver"
+        "test:unit": "npm run test:matcher && npm run test:resolver && npm run test:librarysort && npm run test:corrections",
+        "test:librarysort": "rollup -c test/librarysort.config.mjs && node test/librarysort.cjs",
+        "test:corrections": "rollup -c test/corrections.config.mjs && node test/corrections.cjs"
     },
     "author": "hulkrelax",
     "license": "MIT",

@@ -1,3 +1,4 @@
+import type { ServerAPI } from 'decky-frontend-lib';
 import {
     PanelSection,
     PanelSectionRow,
@@ -19,8 +20,11 @@ import useLocalization from '../../hooks/useLocalization';
 import { useAppearanceState } from '../../hooks/useAppearance';
 import { FONT_CHOICES, normalizeHex } from '../../services/appearance';
 import { HexField } from './HexField';
+import { BackfillSection } from './BackfillSection';
 
-export const QuickAccessView = () => {
+type QuickAccessViewProps = { serverApi: ServerAPI };
+
+export const QuickAccessView = ({ serverApi }: QuickAccessViewProps) => {
     const handleClearCache = () => {
         void clearCache();
         Router.CloseSideMenus();
@@ -70,6 +74,8 @@ export const QuickAccessView = () => {
 
     return (
         <>
+            <BackfillSection serverApi={serverApi} />
+
             <PanelSection>
                 <PanelSectionRow>
                     <DropdownItem
