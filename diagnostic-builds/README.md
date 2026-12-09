@@ -14,6 +14,7 @@ the previous one.
 
 | Zip | Contains | Tells you |
 | --- | --- | --- |
+| `step0` | Upstream's code at the fork point, built with upstream's config. Only the plugin name differs. | Whether any of this fork's code is involved at all |
 | `step1` | Upstream's `definePlugin` body under this fork's identity. No library route, no background watcher. | Whether any of the new load-time code is responsible at all |
 | `step2` | step1 plus the library page route | Whether the route or the page is responsible |
 | `step3` | step2 plus the background watcher | Whether the watcher is responsible |
@@ -33,10 +34,27 @@ If Steam will not start afterwards, this disables every plugin so it can:
 Rename-Item "$env:USERPROFILE\homebrew\plugins" "plugins.disabled"
 ```
 
+Step 1 crashed, so none of the new load-time code is responsible. step0 is
+the control that separates the two remaining possibilities: this fork's
+bundle, or the machine's Decky state.
+
+Note that step0 keeps upstream's build config, which bundles React's
+jsx-runtime instead of using the loader's SP_JSX. Against a newer React than
+the lockfile pins, that is what produced the original error:
+
+    TypeError: Cannot read properties of undefined (reading 'ReactCurrentOwner')
+
+So step0 showing that error rather than killing Steam is a useful result, not
+a failure: an error means the plugin loaded and failed cleanly, which would
+place the crash in this fork's build rather than in the environment.
+
 Reading the outcome:
 
-- step1 crashes, so no new load-time code is at fault and the cause is the
-  rename, a second copy, or the environment.
+- step0 kills Steam, so nothing in this fork is the cause. The plugin name or
+  the machine's Decky state is, and the next step is to confirm Steam is
+  healthy with no plugins installed at all.
+- step0 errors but does not crash, so the environment is fine and the crash
+  belongs to this fork's bundle.
 - step1 is fine and step2 is not, so it is the route or the page.
 - step2 is fine and step3 is not, so it is the watcher.
 - all three are fine, so the crash was something already fixed; the patch
