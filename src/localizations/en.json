@@ -22,5 +22,19 @@
     "completionist": "Completionist",
     "allStyles": "All Styles",
     "viewDetails": "View Details",
-    "showHideStats": "Show/Hide HLTB Stats"
+    "showHideStats": "Show/Hide HLTB Stats",
+    "verticalRight": "Vertical (right)",
+    "verticalLeft": "Vertical (left)",
+    "appearance": "Appearance",
+    "fontSize": "Time font size",
+    "labelFontSize": "Label font size",
+    "fontFamily": "Font",
+    "textColor": "Time color",
+    "labelColor": "Label color",
+    "backgroundColor": "Background color",
+    "backgroundOpacity": "Background opacity",
+    "cornerRadius": "Corner rounding",
+    "rowGap": "Space between rows",
+    "inheritWhenEmpty": "Leave empty to match the Steam interface.",
+    "resetAppearance": "Reset appearance"
 }

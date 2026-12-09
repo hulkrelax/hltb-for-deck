@@ -6,6 +6,9 @@ export type HLTBStyle =
     | 'clean'
     | 'clean-left'
     | 'clean-default'
+    // One stat per row, as a column on the right-hand side (or the left).
+    | 'vertical-right'
+    | 'vertical-left'
     | null;
 
 export const useStyle = () => {

@@ -4,7 +4,10 @@
     "description": "A plugin to show you game lengths according to How Long To Beat",
     "scripts": {
         "build": "rollup -c",
-        "prepare": "husky install"
+        "prepare": "husky install",
+        "test:matcher": "rollup -c test/matcher.config.mjs && node test/matcher.cjs",
+        "test:resolver": "rollup -c test/resolver.config.mjs && node test/resolver.cjs",
+        "test:unit": "npm run test:matcher && npm run test:resolver"
     },
     "author": "hulkrelax",
     "license": "MIT",
