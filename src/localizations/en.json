@@ -95,5 +95,6 @@
     "fetchDone": "Finished",
     "fetchCancelled": "Stopped",
     "autoFetchNew": "Fetch data for newly added games",
-    "autoFetchNewDesc": "Checks periodically and fills in games added since the last check. The first check only records your library, so installing this plugin does not fetch everything at once."
+    "autoFetchNewDesc": "Off by default. When on, a background check every minute fills in games added since the last check. Large differences are left to the button above, so this can never fire hundreds of requests at startup.",
+    "showMore": "Show more"
 }

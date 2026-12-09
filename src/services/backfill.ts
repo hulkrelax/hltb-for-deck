@@ -1,12 +1,18 @@
 import type { ServerAPI } from 'decky-frontend-lib';
 import {
+    getAutoFetch,
     getOverrides,
     getStats,
     librarySnapshotKey,
     getCache,
     updateCache,
 } from '../hooks/Cache';
-import { getLibraryApps, LibraryApp, selectNewApps } from './library';
+import {
+    getLibraryApps,
+    isLibrarySettled,
+    LibraryApp,
+    selectNewApps,
+} from './library';
 import { isStale, resolveStats, shouldRetry } from './statsResolver';
 
 /**
@@ -190,23 +196,42 @@ async function loadSnapshot(): Promise<number[] | null> {
 }
 
 /**
+ * Hard ceiling on an automatic fetch.
+ *
+ * Anything larger is not "some games were added", it is a bad snapshot or a
+ * first-time library, and it gets left to the manual button. Without this cap a
+ * single wrong snapshot turns into hundreds of requests at every startup, which
+ * is enough sustained traffic through Decky's socket to make SteamUI stop
+ * responding -- and because it repeats on each launch, Steam never recovers on
+ * its own.
+ */
+export const AUTO_FETCH_MAX = 25;
+
+/** Library size seen on the previous tick, to detect a still-filling store. */
+let lastSeenCount: number | null = null;
+
+/**
  * Fetch times for games that have appeared since the last check.
  *
- * The first run never fetches. Without that guard, installing the plugin would
- * look identical to adding five hundred games at once and would fire a request
- * for every one of them -- exactly the unprompted traffic the manual button
- * exists to avoid. So the first pass only records what is already there.
+ * Returns null when it does nothing. Deliberately conservative: it must never
+ * be the reason a user's Steam is busy at startup.
  */
 export async function syncNewGames(
     serverApi: ServerAPI
 ): Promise<BackfillProgress | null> {
     if (progress.running) return null;
+    // Read every tick rather than captured at load, so turning the setting on
+    // or off takes effect without restarting Steam.
+    if (!(await getAutoFetch())) return null;
 
     const apps = getLibraryApps();
-    if (!apps.length) return null;
+    const settled = isLibrarySettled(apps.length, lastSeenCount);
+    lastSeenCount = apps.length;
+    if (!settled) return null;
 
     const snapshot = await loadSnapshot();
     if (snapshot === null) {
+        // First time: record what is already there and fetch nothing.
         await saveSnapshot(apps);
         return null;
     }
@@ -214,6 +239,13 @@ export async function syncNewGames(
     const added = selectNewApps(apps, snapshot);
     await saveSnapshot(apps);
     if (!added.length) return null;
+
+    if (added.length > AUTO_FETCH_MAX) {
+        // Almost certainly a stale or partial snapshot rather than a real burst
+        // of new games. Recording the library above means this self-corrects,
+        // and the user can fill the gap deliberately.
+        return null;
+    }
 
     const pending = await selectPending(added);
     if (!pending.length) return null;
@@ -223,9 +255,10 @@ export async function syncNewGames(
 /**
  * Watch for library changes and fetch times for anything new.
  *
- * Polled rather than driven purely by Steam's app-overview events: those fire
- * for reasons unrelated to the library growing (playtime updates, install
+ * Polled rather than driven by Steam's app-overview events: those fire for
+ * reasons unrelated to the library growing (playtime updates, install
  * progress), and a diff against the snapshot is both cheap and authoritative.
+ *
  * Returns an unsubscribe for onDismount.
  */
 export function startLibraryWatcher(
@@ -236,12 +269,18 @@ export function startLibraryWatcher(
 
     const tick = () => {
         if (stopped) return;
-        void syncNewGames(serverApi).catch(() => undefined);
+        try {
+            // syncNewGames checks the opt-in itself and returns immediately
+            // when it is off, so no work happens on a disabled tick.
+            void syncNewGames(serverApi).catch(() => undefined);
+        } catch {
+            // A watcher must never be able to take the plugin down with it.
+        }
     };
 
-    // Delayed first run: at plugin load the collection store is often not
-    // populated yet, and an empty library would be recorded as the snapshot.
-    const initial = setTimeout(tick, 15_000);
+    // Deliberately late: at plugin load the collection store is usually still
+    // filling, and the settled check above needs a prior reading anyway.
+    const initial = setTimeout(tick, 30_000);
     const timer = setInterval(tick, intervalMs);
 
     return () => {
@@ -251,9 +290,10 @@ export function startLibraryWatcher(
     };
 }
 
-/** Test seam: forget all progress and subscribers. */
+/** Test seam: forget all progress, subscribers and library readings. */
 export function resetForTests() {
     progress = { ...IDLE };
     cancelRequested = false;
     listeners.clear();
+    lastSeenCount = null;
 }

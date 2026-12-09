@@ -105,3 +105,19 @@ export function selectNewApps<T extends { appId: number }>(
     const known = new Set(snapshot);
     return apps.filter((app) => !known.has(app.appId));
 }
+
+/**
+ * Whether a library read looks settled enough to record or act on.
+ *
+ * `collectionStore` populates asynchronously after Steam starts, so an early
+ * read returns a fraction of the library. Snapshotting that fraction makes
+ * every remaining game look newly added on the next tick. Requiring two
+ * consecutive reads to agree costs one extra tick and removes the whole class
+ * of bug.
+ */
+export function isLibrarySettled(
+    count: number,
+    previousCount: number | null
+): boolean {
+    return count > 0 && previousCount === count;
+}

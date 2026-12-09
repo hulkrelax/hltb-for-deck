@@ -109,6 +109,29 @@ check('an unchanged library yields nothing new', () => {
     assert.deepStrictEqual(c.selectNewApps([app(1), app(2)], [1, 2]), []);
 });
 
+// ------------------------------------------------ settled library check
+
+/*
+  The bug this guards: collectionStore fills asynchronously after Steam starts,
+  so an early read returns a fraction of the library. Snapshotting that
+  fraction made every remaining game look newly added on the next tick, which
+  fired a request per game at every startup -- enough sustained traffic to
+  leave SteamUI unresponsive, and it repeated on each launch.
+*/
+check('a first reading is never settled, however large', () => {
+    assert.strictEqual(c.isLibrarySettled(500, null), false);
+});
+check('a reading that disagrees with the last is not settled', () => {
+    assert.strictEqual(c.isLibrarySettled(500, 10), false);
+    assert.strictEqual(c.isLibrarySettled(10, 500), false);
+});
+check('two consecutive equal readings are settled', () => {
+    assert.strictEqual(c.isLibrarySettled(500, 500), true);
+});
+check('an empty library is never settled, even twice over', () => {
+    assert.strictEqual(c.isLibrarySettled(0, 0), false);
+});
+
 if (failures.length) {
     console.log(`FAIL: ${failures.length} check(s) failed\n`);
     for (const failure of failures) console.log(`  - ${failure}`);

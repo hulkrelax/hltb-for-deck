@@ -21,6 +21,7 @@ export const statPreferencesKey = 'hltb-stat-preferences';
 export const appearanceKey = 'hltb-appearance';
 export const overridesKey = 'hltb-overrides';
 export const librarySnapshotKey = 'hltb-library-snapshot';
+export const autoFetchKey = 'hltb-auto-fetch';
 
 /**
  * Settings keys share one store with the per-game rows, which are keyed by a
@@ -36,6 +37,7 @@ const PRESERVED_KEYS = [
     statPreferencesKey,
     appearanceKey,
     overridesKey,
+    autoFetchKey,
 ];
 
 localforage.config({
@@ -106,6 +108,18 @@ export async function getAppearance(): Promise<HLTBAppearance> {
     // Merged rather than returned as-is so a preference added in a later
     // version does not read back as undefined for existing users.
     return { ...DEFAULT_APPEARANCE, ...(stored ?? {}) };
+}
+
+/**
+ * Whether the background watcher may fetch for newly added games.
+ *
+ * Off unless explicitly turned on. Anything that reaches the network on its own
+ * at Steam startup has to be opt-in: the manual button covers the actual need,
+ * and an automatic pass that misbehaves is very hard for a user to connect back
+ * to a plugin.
+ */
+export async function getAutoFetch(): Promise<boolean> {
+    return (await localforage.getItem<boolean>(autoFetchKey)) === true;
 }
 
 export async function getOverrides(): Promise<Record<string, HLTBOverride>> {

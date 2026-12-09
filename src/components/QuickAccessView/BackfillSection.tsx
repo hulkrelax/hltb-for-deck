@@ -1,5 +1,6 @@
 import {
     ButtonItem,
+    ToggleField,
     Navigation,
     PanelSection,
     PanelSectionRow,
@@ -16,6 +17,7 @@ import {
     subscribe,
 } from '../../services/backfill';
 import { LIBRARY_ROUTE } from '../../routes';
+import { autoFetchKey, getAutoFetch, updateCache } from '../../hooks/Cache';
 
 type BackfillSectionProps = { serverApi: ServerAPI };
 
@@ -32,7 +34,12 @@ export const BackfillSection = ({ serverApi }: BackfillSectionProps) => {
     const lang = useLocalization();
     const [progress, setProgress] = useState<BackfillProgress | null>(null);
 
+    const [autoFetch, setAutoFetch] = useState(false);
+
     useEffect(() => subscribe(setProgress), []);
+    useEffect(() => {
+        void getAutoFetch().then(setAutoFetch);
+    }, []);
 
     const running = progress?.running ?? false;
     const percent =
@@ -79,6 +86,18 @@ export const BackfillSection = ({ serverApi }: BackfillSectionProps) => {
                     </div>
                 </PanelSectionRow>
             )}
+
+            <PanelSectionRow>
+                <ToggleField
+                    label={lang('autoFetchNew')}
+                    description={lang('autoFetchNewDesc')}
+                    checked={autoFetch}
+                    onChange={(enabled: boolean) => {
+                        setAutoFetch(enabled);
+                        void updateCache(autoFetchKey, enabled);
+                    }}
+                />
+            </PanelSectionRow>
 
             <PanelSectionRow>
                 <ButtonItem
