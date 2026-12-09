@@ -15,6 +15,7 @@ the previous one.
 | Zip | Contains | Tells you |
 | --- | --- | --- |
 | `step0` | Upstream's code at the fork point, built with upstream's config. Only the plugin name differs. | Whether any of this fork's code is involved at all |
+| `step1b` | step1's source, built with upstream's config: React's jsx-runtime bundled instead of the loader's SP_JSX, against the React version the lockfile pins. | Whether the crash is the build config or the source |
 | `step1` | Upstream's `definePlugin` body under this fork's identity. No library route, no background watcher. | Whether any of the new load-time code is responsible at all |
 | `step2` | step1 plus the library page route | Whether the route or the page is responsible |
 | `step3` | step2 plus the background watcher | Whether the watcher is responsible |
@@ -55,6 +56,15 @@ Reading the outcome:
   healthy with no plugins installed at all.
 - step0 errors but does not crash, so the environment is fine and the crash
   belongs to this fork's bundle.
+
+Results so far: uninstalling works, and step0 runs fine. So the environment,
+the plugin name and upstream's code are all cleared, and the crash is in this
+fork's bundle. step1b separates the two things that bundle changes relative to
+step0 -- the build config and the source:
+
+- step1b works, so externalising react/jsx-runtime to SP_JSX is the cause and
+  the config should go back to bundling it.
+- step1b crashes, so the source is the cause and the config is innocent.
 - step1 is fine and step2 is not, so it is the route or the page.
 - step2 is fine and step3 is not, so it is the watcher.
 - all three are fine, so the crash was something already fixed; the patch
