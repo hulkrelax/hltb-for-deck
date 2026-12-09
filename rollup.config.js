@@ -23,12 +23,30 @@ export default defineConfig({
         }),
     ],
     context: 'window',
-    external: ['react', 'react-dom'],
+    /*
+      react/jsx-runtime has to be external alongside react itself.
+
+      tsconfig sets "jsx": "react-jsx", so every .tsx file compiles to an import
+      from 'react/jsx-runtime'. Left off this list, rollup bundles React's own
+      CommonJS jsx-runtime into the plugin, and that copy's require('react')
+      comes back through the interop as a namespace object carrying no
+      __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED. Reading
+      ReactCurrentOwner off that undefined is what threw at plugin load:
+
+          TypeError: Cannot read properties of undefined
+                     (reading 'ReactCurrentOwner')
+            at requireReactJsxRuntime_production_min
+
+      decky-loader publishes window.SP_JSX with jsx, jsxs and Fragment for
+      exactly this purpose, and it is what @decky/rollup maps the module to.
+    */
+    external: ['react', 'react-dom', 'react/jsx-runtime'],
     output: {
         file: 'dist/index.js',
         globals: {
             react: 'SP_REACT',
             'react-dom': 'SP_REACTDOM',
+            'react/jsx-runtime': 'SP_JSX',
         },
         format: 'iife',
         exports: 'default',
