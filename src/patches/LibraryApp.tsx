@@ -30,7 +30,7 @@ export const patchAppPage = (serverApi: ServerAPI) => {
                                 componentToSplice?.findIndex(
                                     (child: ReactElement) => {
                                         return (
-                                            child?.props?.id === 'hltb-for-deck'
+                                            child?.props?.id === 'hltb-sorting'
                                         );
                                     }
                                 );
@@ -54,7 +54,7 @@ export const patchAppPage = (serverApi: ServerAPI) => {
 
                             const component = (
                                 <GameStats
-                                    id="hltb-for-deck"
+                                    id="hltb-sorting"
                                     serverApi={serverApi}
                                     game={game}
                                     appId={appId}
@@ -70,7 +70,7 @@ export const patchAppPage = (serverApi: ServerAPI) => {
                                     );
                                 } else {
                                     console.error(
-                                        'hltb-for-deck could not find where to splice!'
+                                        'hltb-for-deck-sorting could not find where to splice!'
                                     );
                                 }
                             } else {

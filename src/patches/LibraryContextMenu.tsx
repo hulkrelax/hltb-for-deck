@@ -50,8 +50,7 @@ const contextMenuPatch = (LibraryContextMenu: any) => {
                     'shouldComponentUpdate',
                     ([nextProps]: any, shouldUpdate: boolean) => {
                         const hltbIndex = nextProps.children.findIndex(
-                            (x: any) =>
-                                x?.key === 'hltb-for-deck-stats-settings'
+                            (x: any) => x?.key === 'hltb-sorting-stats-settings'
                         );
                         hltbIndex != -1 &&
                             nextProps.children.splice(hltbIndex, 1);

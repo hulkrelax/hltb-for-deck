@@ -11,7 +11,7 @@ export default (
     <style>
         {`
 
-#hltb-for-deck{
+#hltb-sorting{
     position: relative;
 }
 

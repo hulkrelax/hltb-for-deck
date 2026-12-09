@@ -44,7 +44,7 @@ Set-Location $Root
 # The folder name Decky installs under. Matches the CI artifact and upstream, so
 # this fork replaces an existing install instead of sitting beside it as a
 # duplicate that would fight over the same plugin name.
-$PluginFolder = "hltb-for-deck"
+$PluginFolder = "hltb-for-deck-sorting"
 
 foreach ($required in @("plugin.json", "package.json", "rollup.config.js")) {
     if (-not (Test-Path (Join-Path $Root $required))) {

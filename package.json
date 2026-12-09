@@ -1,5 +1,5 @@
 {
-    "name": "hltb-for-deck",
+    "name": "hltb-for-deck-sorting",
     "version": "1.4.1",
     "description": "A plugin to show you game lengths according to How Long To Beat",
     "scripts": {

@@ -1,10 +1,14 @@
 {
-    "name": "HLTB for Deck",
-    "author": "hulkrelax",
+    "name": "HLTB for Deck (Sorting)",
+    "author": "hulkrelax, fork by TechnoWitchJune",
     "flags": [],
     "publish": {
-        "tags": ["how long to beat", "backlog", "utility"],
-        "description": "A plugin to show you game lengths according to How Long To Beat",
+        "tags": [
+            "how long to beat",
+            "backlog",
+            "utility"
+        ],
+        "description": "Game lengths from How Long To Beat, with a sortable/filterable library page and a configurable vertical stats layout.",
         "image": "https://raw.githubusercontent.com/hulkrelax/hltb-for-deck/main/images/image001.png"
     }
 }

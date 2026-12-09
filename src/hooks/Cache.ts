@@ -4,6 +4,16 @@ import { HLTBOverride, HLTBStats, hydrateStats } from './GameInfoData';
 import { StatPreferences } from './useStatPreferences';
 import { HLTBAppearance, DEFAULT_APPEARANCE } from '../services/appearance';
 
+/**
+ * Deliberately still the original plugin's database name, even though this fork
+ * renamed itself to coexist with it.
+ *
+ * The times in here were fetched one request at a time from a small
+ * volunteer-run site, so throwing away a filled cache to get a tidier name
+ * would be the wrong trade: keeping it means an existing install's history
+ * carries straight over and nothing is re-fetched. The rows are a superset of
+ * what the original wrote, and unknown fields are ignored on both sides.
+ */
 const database = 'hltb-for-deck';
 export const styleKey = 'hltb-style';
 export const hideDetailsKey = 'hltb-hide-details';

@@ -28,7 +28,9 @@ export default definePlugin((serverAPI: ServerAPI) => {
     const stopLibraryWatcher = startLibraryWatcher(serverAPI);
 
     return {
-        title: <div className={staticClasses.Title}>HLTB for Deck</div>,
+        title: (
+            <div className={staticClasses.Title}>HLTB for Deck (Sorting)</div>
+        ),
         icon: <FaGamepad />,
         content: <QuickAccessView serverApi={serverAPI} />,
         onDismount() {
