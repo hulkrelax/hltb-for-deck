@@ -24,29 +24,31 @@ export default defineConfig({
     ],
     context: 'window',
     /*
-      react/jsx-runtime has to be external alongside react itself.
+      No react/jsx-runtime entry here on purpose.
 
-      tsconfig sets "jsx": "react-jsx", so every .tsx file compiles to an import
-      from 'react/jsx-runtime'. Left off this list, rollup bundles React's own
-      CommonJS jsx-runtime into the plugin, and that copy's require('react')
-      comes back through the interop as a namespace object carrying no
-      __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED. Reading
-      ReactCurrentOwner off that undefined is what threw at plugin load:
+      tsconfig uses the classic JSX transform aimed at SP_REACT.createElement,
+      so nothing imports react/jsx-runtime and there is no runtime module to
+      place. Both of the other options were tried against this client and
+      failed:
 
-          TypeError: Cannot read properties of undefined
-                     (reading 'ReactCurrentOwner')
-            at requireReactJsxRuntime_production_min
+        - bundling React's own CommonJS jsx-runtime, which upstream does, throws
+          while initialising it. Rollup's interop hands it SP_REACT.default,
+          which carries no __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED,
+          so reading ReactCurrentOwner off it fails at module scope.
+        - externalising it to the loader's SP_JSX global, which @decky/rollup
+          does, is worse: plugins on the legacy loader path do not get SP_JSX,
+          and the missing argument killed the Steam client outright rather than
+          raising a catchable error.
 
-      decky-loader publishes window.SP_JSX with jsx, jsxs and Fragment for
-      exactly this purpose, and it is what @decky/rollup maps the module to.
+      The classic transform needs neither, and SP_REACT is the one global this
+      loader is known to provide, since decky-frontend-lib itself relies on it.
     */
-    external: ['react', 'react-dom', 'react/jsx-runtime'],
+    external: ['react', 'react-dom'],
     output: {
         file: 'dist/index.js',
         globals: {
             react: 'SP_REACT',
             'react-dom': 'SP_REACTDOM',
-            'react/jsx-runtime': 'SP_JSX',
         },
         format: 'iife',
         exports: 'default',

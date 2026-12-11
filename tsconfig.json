@@ -4,7 +4,7 @@
         "noImplicitAny": true,
         "module": "ESNext",
         "target": "ES2020",
-        "jsx": "react-jsx",
+        "jsx": "react",
         "noUnusedLocals": true,
         "noUnusedParameters": true,
         "esModuleInterop": true,
@@ -13,8 +13,14 @@
         "strict": true,
         "allowSyntheticDefaultImports": true,
         "moduleResolution": "node",
-        "resolveJsonModule": true
+        "resolveJsonModule": true,
+        "jsxFactory": "SP_REACT.createElement",
+        "jsxFragmentFactory": "SP_REACT.Fragment"
     },
-    "include": ["src"],
-    "exclude": ["node_modules"]
+    "include": [
+        "src"
+    ],
+    "exclude": [
+        "node_modules"
+    ]
 }
