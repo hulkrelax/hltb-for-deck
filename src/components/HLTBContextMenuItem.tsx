@@ -1,5 +1,6 @@
 import { MenuItem, Navigation } from 'decky-frontend-lib';
 import { setShowHide } from '../hooks/Cache';
+import { LOADING_ROUTE } from '../routes';
 import useLocalization from '../hooks/useLocalization';
 
 type HLTBContextMenuItemProps = {
@@ -10,11 +11,11 @@ export const HLTBContextMenuItem = ({ appId }: HLTBContextMenuItemProps) => {
     const lang = useLocalization();
     return (
         <MenuItem
-            key="hltb-for-deck-stats-settings"
+            key="hltb-sorting-stats-settings"
             onSelected={() => {
                 // little hacky but it works
                 setShowHide(appId);
-                Navigation.Navigate('/hltb-for-deck/loading');
+                Navigation.Navigate(LOADING_ROUTE);
                 setTimeout(() => Navigation.NavigateBack(), 1000);
             }}
         >

@@ -28,7 +28,33 @@ const addStatsSettingsMenuItem = (children: any[], appId: number) => {
     );
 };
 
+/**
+ * Marker on the shared prototype, so a reload cannot stack a second patch.
+ *
+ * This patches SteamUI's own LibraryContextMenu class, which every copy of this
+ * plugin shares. Two live patches both append a menu item on each render while
+ * each one's dedupe pass only removes its own key, so the children array grows
+ * without bound in a hot render path -- enough to take SteamUI down. Decky can
+ * reload a plugin without calling onDismount, so refusing to patch twice has to
+ * be enforced here rather than assumed.
+ */
+const PATCH_MARKER = '__hltbSortingContextMenuPatched';
+
 const contextMenuPatch = (LibraryContextMenu: any) => {
+    if (!LibraryContextMenu?.prototype) {
+        console.warn(
+            '[HLTB for Deck Sorting] LibraryContextMenu not found; skipping the context menu item.'
+        );
+        return undefined;
+    }
+    if (LibraryContextMenu.prototype[PATCH_MARKER]) {
+        console.warn(
+            '[HLTB for Deck Sorting] context menu already patched; skipping to avoid stacking patches.'
+        );
+        return undefined;
+    }
+    LibraryContextMenu.prototype[PATCH_MARKER] = true;
+
     // Variable for all patches applied to LibraryContextMenu
     const patches: {
         patchOne?: Patch;
@@ -50,8 +76,7 @@ const contextMenuPatch = (LibraryContextMenu: any) => {
                     'shouldComponentUpdate',
                     ([nextProps]: any, shouldUpdate: boolean) => {
                         const hltbIndex = nextProps.children.findIndex(
-                            (x: any) =>
-                                x?.key === 'hltb-for-deck-stats-settings'
+                            (x: any) => x?.key === 'hltb-sorting-stats-settings'
                         );
                         hltbIndex != -1 &&
                             nextProps.children.splice(hltbIndex, 1);
@@ -91,6 +116,11 @@ const contextMenuPatch = (LibraryContextMenu: any) => {
     patches.unpatch = () => {
         patches.patchOne?.unpatch();
         patches.patchTwo?.unpatch();
+        try {
+            delete LibraryContextMenu.prototype[PATCH_MARKER];
+        } catch {
+            LibraryContextMenu.prototype[PATCH_MARKER] = false;
+        }
     };
     return patches;
 };

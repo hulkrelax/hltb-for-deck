@@ -12,10 +12,22 @@ function getCurrentLanguage(): keyof typeof languages {
 export default function useLocalization() {
     const [lang] = useState(getCurrentLanguage());
     return function (key: keyof typeof languages['en']): string {
-        if (languages[lang]?.[key]?.length) {
-            return languages[lang]?.[key];
-        } else if (languages.en?.[key]?.length) {
-            return languages.en?.[key];
+        /*
+          Widened to a string map for the lookup only.
+
+          `key` stays typed against en.json, so callers still get completion and
+          a typo is still a compile error. But a key added to en.json does not
+          exist on the other 26 translation files, and indexing the union of
+          their shapes would therefore fail to compile -- even though the
+          fallback below is exactly the intended behaviour. Translating a new
+          string is a follow-up, not a prerequisite for shipping it.
+        */
+        const table = languages[lang] as Record<string, string> | undefined;
+        const fallback = languages.en as Record<string, string>;
+        if (table?.[key]?.length) {
+            return table[key];
+        } else if (fallback?.[key]?.length) {
+            return fallback[key];
         } else {
             return key;
         }
